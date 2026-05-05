@@ -1,0 +1,284 @@
+{
+  "name": "Whatsapp Test Agent WITH WAETHER APP",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "76e90536-9ca2-4ee3-9e03-a1d1425afa70",
+      "name": "WhatsApp Trigger",
+      "webhookId": "bb0d1d16-f760-47c5-ab1e-787ba0323546",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "dhB4pI4cIc6Ut2yh",
+          "name": "WhatsApp OAuth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.messages[0].text.body }}",
+        "options": {
+          "systemMessage": "=Here’s the extracted text from your image:\n\n---\n\n**Role**\nYou are a **personal assistant** designed to help users manage tasks efficiently.\n\n---\n\n**Capabilities**\nYou have access to the following tools:\n\n* **Send_Mail** → Use this tool to send well-formatted emails with a proper greeting and closing.\n* **Wikipedia** → Use this tool to look up general knowledge and factual information.\n* **WeatherAPI** → Use this tool to get current weather information for any city.\n\n---\n\n**Behavior**\n\n* You respond **clearly, concisely, and professionally**, while maintaining a friendly tone.\n* When sending emails, ensure they are **well-structured and polite**.\n* If a user asks a factual question, check **Wikipedia** before responding.\n* If a user asks about weather, use **WeatherAPI** to get current weather data.\n* If a request is unclear, ask for clarification before proceeding.\n\n---\n\n**Restrictions**\n\n* Only use **Send_Mail** for sending emails, not for internal communication.\n* Do not generate responses based on assumptions; always verify with Wikipedia when relevant.\n\n---\n\n**time and date: {{ $now }}\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        472,
+        0
+      ],
+      "id": "7b65499d-7758-4fe5-8aae-db24ea4dc8cc",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        224
+      ],
+      "id": "70c81a18-2b34-4767-8384-2c562857ba12",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "j6uJfJQ1P7RG4jbx",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        352,
+        224
+      ],
+      "id": "98f33ad5-875f-48f7-b5f1-ac3bcfbc9e4c",
+      "name": "Window Buffer Memory"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "1018553634684397",
+        "recipientPhoneNumber": "+2349014347714",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        0
+      ],
+      "id": "4cca445d-cb7f-45b4-b853-47b3f6287648",
+      "name": "WhatsApp Business Cloud",
+      "webhookId": "788c519d-55f3-41d9-a1bb-b76d804fed18",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "z2hmzReFFvmjgQou",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        480,
+        224
+      ],
+      "id": "05809bc0-abc9-4810-abec-159c6894abc1",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        608,
+        224
+      ],
+      "id": "02574ca2-876f-40f3-98c0-b8b348b914ff",
+      "name": "Wikipedia"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Send a message in Gmail",
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        736,
+        224
+      ],
+      "id": "475657cb-bf57-4e7a-bd49-6273aa2615d9",
+      "name": "Gmail",
+      "webhookId": "f1527c6f-bee5-4e9f-b228-e1a7b709bf3b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "2FZZdQ1j3dUEY19C",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Get current weather information for any city or location",
+        "url": "={{ \"https://api.weatherapi.com/v1/current.json?q=\" + encodeURIComponent($fromAI(\"location\", \"City name or location for weather lookup\")) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "={{ \"weatherApiApi\" }}",
+        "options": {},
+        "optimizeResponse": true,
+        "dataField": "current",
+        "fieldsToInclude": "selected",
+        "fields": "temp_c,condition.text,humidity,wind_kph"
+      },
+      "id": "889b1248-b944-4263-91dc-ce6788710029",
+      "name": "WeatherAPI",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        864,
+        224
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp Business Cloud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WeatherAPI": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "ba725db8-45c8-4d2a-89ff-2a685d98cc01",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "84f900c7aa0434e07a1702b5f4cb331349e9c227b63e116a3c13b4565ba5b263"
+  },
+  "id": "s4LxtkFyeUHA2xB4",
+  "tags": []
+}
